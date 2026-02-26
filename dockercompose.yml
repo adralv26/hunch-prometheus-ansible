@@ -1,0 +1,49 @@
+- name: Run using a project directory
+  hosts: loscalhosts
+  gather_facts: false
+  tasks:
+    - name: Tear down existing services
+      community.docker.docker_compose_v2:
+        project_src: prometheus-grafana-raspberry-pi
+        state: absent
+
+    - name: Create and start services
+      community.docker.docker_compose_v2:
+        project_src: prometheus-grafana-raspberry-pi
+      register: output
+
+    - name: Show results
+      ansible.builtin.debug:
+        var: output
+
+    - name: Run `docker compose up` again
+      community.docker.docker_compose_v2:
+        project_src: prometheus-grafana-raspberry-pi
+      register: output
+
+    - name: Show results
+      ansible.builtin.debug:
+        var: output
+
+    - ansible.builtin.assert:
+        that: not output.changed
+
+    - name: Stop all services
+      community.docker.docker_compose_v2:
+        project_src: prometheus-grafana-raspberry-pi
+        state: stopped
+      register: output
+
+    - name: Show results
+      ansible.builtin.debug:
+        var: output
+
+    - name: Restart services
+      community.docker.docker_compose_v2:
+        project_src: prometheus-grafana-raspberry-pi
+        state: restarted
+      register: output
+
+    - name: Show results
+      ansible.builtin.debug:
+        var: output
